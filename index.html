@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>김철민 · Chul Min Kim</title>
+<meta name="description" content="계량 분석에서 출발해 펀드를 운용했고, 지금은 기금의 자산배분과 매니저 셀렉션을 맡고 있습니다.">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="김철민 · Chul Min Kim">
+<meta property="og:description" content="분석에서 운용으로, 운용에서 OCIO로.">
+<meta property="og:url" content="https://cmkim2050.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23bcd8d5' d='M0 22h32v10H0z'/%3E%3Cpath fill='%232b7a7f' d='M11 12h21v10H11z'/%3E%3Cpath fill='%230b3a41' d='M22 2h10v10H22z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* 색: 흰 바탕 + 청록 세 단계(분석 → 운용 → OCIO) + '현재' 표시에만 쓰는 주홍 */
+:root{
+  color-scheme:light;
+  --paper:#fff; --ink:#14201f; --mute:#556563; --line:#d5dfdd;
+  --a:#bcd8d5; --a2:#e2efed;      /* 분석: 맡은 기간 / 이어지는 기간 */
+  --b:#2b7a7f; --b2:#8fbfbf;      /* 운용 */
+  --c:#0b3a41;                    /* OCIO */
+  --now:#e2482d;
+  --x1:42.8%; --x2:82.9%;         /* 2011.07 · 2022.05 의 위치 (아래 스크립트가 오늘 날짜로 다시 계산) */
+  --gut:max(5vw,20px,calc((100vw - 1240px)/2));
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);overflow-x:clip;word-break:keep-all;overflow-wrap:break-word;
+  font:400 17px/1.7 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}
+:focus-visible{outline:3px solid var(--now);outline-offset:3px}
+html[data-lang=ko] .e,html[data-lang=en] .k{display:none}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:8px 14px;z-index:9}
+
+/* 머리 */
+header{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;align-items:center;gap:28px;
+  padding:0 var(--gut);height:64px;font-size:15px}
+header b{font-weight:600;margin-right:auto}
+header nav{display:flex;gap:26px}
+header nav a{text-decoration:none;color:var(--mute);padding:10px 0}
+header nav a:hover{color:var(--ink);text-decoration:underline}
+.lang{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.lang button{font:inherit;font-size:14px;border:0;background:none;color:var(--mute);min-width:44px;height:36px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--c);color:#fff}
+
+/* 첫 화면: 쌓이는 세 층 */
+.hero{position:relative;display:grid;min-height:min(calc(100svh - 64px),880px)}
+.hero>*{grid-area:1/1}
+.who{align-self:start;width:var(--x1);padding:clamp(20px,5vh,56px) 32px calc(var(--h) + 24px) var(--gut);z-index:1}
+.hero{--h:clamp(132px,24vh,212px)}
+h1{font-weight:600;font-size:clamp(56px,7.4vw,112px);line-height:1;letter-spacing:-.045em}
+html[data-lang=en] h1{font-size:clamp(48px,6vw,92px);letter-spacing:-.035em}
+.alt{font-size:18px;color:var(--mute);margin-top:14px}
+.say{font-size:clamp(19px,1.55vw,23px);line-height:1.55;margin-top:clamp(20px,4vh,40px);max-width:25em;text-wrap:pretty}
+.strata{align-self:end;position:relative;height:calc(var(--h)*3);pointer-events:none}
+.layer{position:absolute;right:0;height:var(--h);display:flex;transform-origin:left;animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
+.l1{left:0;bottom:0}
+.l2{left:var(--x1);bottom:var(--h);animation-delay:.35s}
+.l3{left:var(--x2);bottom:calc(var(--h)*2);animation-delay:.7s}
+@keyframes grow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.seg{padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;line-height:1.4;font-size:15px}
+.seg strong{font-weight:600;font-size:clamp(20px,1.9vw,28px);line-height:1.2;letter-spacing:-.02em;display:block}
+.l1 .seg:first-child{width:var(--x1);background:var(--a);padding-left:var(--gut)}
+.l1 .seg:last-child{flex:1;background:var(--a2)}
+.l2 .seg:first-child{width:var(--w2,70.1%);background:var(--b);color:#fff}
+.l2 .seg:last-child{flex:1;background:var(--b2)}
+.l3 .seg{flex:1;background:var(--c);color:#fff}
+.seg .carry{max-width:17em;margin-top:auto}
+.now::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--now);margin-right:7px}
+
+/* 사진: 같은 폴더의 photo.jpg (세로 4:5). 운용 층 위에 서고 OCIO 층에 붙는다 */
+.photo{align-self:end;justify-self:end;margin:0 calc(100% - var(--x2)) calc(var(--h)*2) 0;height:calc(var(--h)*1.5);aspect-ratio:4/5;background:var(--a2);overflow:hidden;position:relative}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.photo svg{position:absolute;inset:0;width:100%;height:100%}
+.photo figcaption{position:absolute;inset:auto 0 10px;text-align:center;font-size:14px;line-height:1.4}
+
+/* 공통 구역 */
+section{padding:clamp(56px,8vw,112px) var(--gut)}
+.in{max-width:1240px;margin:0 auto}
+h2{font-weight:600;font-size:clamp(28px,3.1vw,44px);line-height:1.25;letter-spacing:-.03em;text-wrap:balance;max-width:20em}
+h2+.lead{margin-top:14px;color:var(--mute);max-width:40em}
+
+/* 지금 하는 일 */
+.today{background:var(--c);color:#fff}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,64px);margin-top:clamp(36px,5vw,64px)}
+.three h3{font-weight:600;font-size:24px;letter-spacing:-.02em;padding-top:18px;border-top:2px solid var(--b2)}
+.three p{margin-top:12px;color:#d3e4e2}
+
+/* 경력 */
+.job{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:20px clamp(28px,5vw,80px);padding:clamp(32px,4vw,52px) 0;border-top:1px solid var(--line)}
+.jobs{margin-top:clamp(36px,5vw,60px)}
+.job h3{font-weight:600;font-size:clamp(23px,2vw,29px);letter-spacing:-.025em;line-height:1.3}
+.job h3 i{display:inline-block;width:.72em;height:.72em;margin-right:.45em;background:var(--k)}
+.job .meta{color:var(--mute);margin-top:10px;line-height:1.6}
+.job .meta b{color:var(--ink);font-weight:500}
+.job dl{display:grid;gap:22px}
+.job dt{font-weight:600;font-size:18px}
+.job dd{color:#33423f;margin-top:2px}
+
+/* 운용 규모 */
+.aum{background:var(--a2)}
+.chart{margin-top:clamp(32px,4vw,56px);display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);column-gap:32px}
+.row{display:contents}
+.row>div{padding:20px 0}
+.row .nm{line-height:1.45}.row .nm b{font-weight:600;display:block}.row .nm>span{color:var(--mute);font-size:15px}
+.plot{position:relative;background:repeating-linear-gradient(90deg,#bfd3d0 0 1px,transparent 1px 20%);border-right:1px solid #bfd3d0}
+.bar{position:absolute;top:50%;height:18px;margin-top:-9px;background:var(--b)}
+.bar.go{clip-path:polygon(0 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,0 100%)}
+.bar.st{background:var(--b2)}
+.val{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;font-weight:600;font-size:19px;letter-spacing:-.01em;padding:0 12px;background:linear-gradient(90deg,transparent,var(--a2) 8px,var(--a2) calc(100% - 8px),transparent)}
+.ticks{grid-column:2;display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin:6px -1em 0}
+.ticks span{width:2em;text-align:center}
+.note{margin-top:22px;font-size:15px;color:var(--mute)}
+
+/* 저술·발표 / 학력·자격 */
+.works{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(24px,3vw,44px);margin-top:clamp(32px,4vw,56px)}
+.works li{display:flex;flex-direction:column;gap:8px;border-top:2px solid var(--c);padding-top:16px;line-height:1.5}
+.works time{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.works b{font-weight:600;font-size:18px}
+.works li>span{color:var(--mute);font-size:16px}
+.cred{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:40px clamp(28px,5vw,80px);padding-top:0}
+.cred .in2{display:contents}
+.cred h2{font-size:clamp(24px,2.2vw,32px);margin-bottom:20px}
+.cred table{width:100%;border-collapse:collapse}
+.cred td{border-top:1px solid var(--line);padding:11px 0;vertical-align:top}
+.cred td:last-child{text-align:right;color:var(--mute);white-space:nowrap;padding-left:16px;font-variant-numeric:tabular-nums}
+.edu b{font-weight:600;font-size:20px;display:block}
+
+/* 연락 */
+footer{background:var(--c);color:#fff;padding:clamp(56px,7vw,96px) var(--gut) 36px}
+.mail{display:inline-block;font-weight:600;font-size:clamp(25px,4.2vw,58px);letter-spacing:-.03em;line-height:1.2;margin-top:14px;text-decoration-color:var(--now);text-decoration-thickness:3px}
+footer p{color:#d3e4e2}
+.fine{margin-top:clamp(48px,6vw,88px);font-size:14px;line-height:1.65;max-width:62em}
+
+@media(max-width:900px){
+  header nav{display:none}
+  .hero{display:block;min-height:0;--h:132px}
+  .who{width:auto;padding:28px var(--gut) 36px}
+  .alt{margin-top:10px}
+  .photo{float:right;margin:28px var(--gut) 12px 16px;height:150px}
+  .strata{height:calc(var(--h)*3 + 4px)}
+  .seg{padding:14px;font-size:14px}
+  .seg strong{font-size:20px}
+  /* 맨 위 층은 폭이 좁아 설명을 층 왼쪽 빈 곳에 둔다 */
+  .l3 .seg{overflow:visible;padding:0}
+  .l3 .seg>span{position:absolute;right:calc(100% + 12px);top:12px;color:var(--ink);text-align:right;white-space:nowrap}
+  .l3 .seg>span+span{top:auto;bottom:12px}
+  .l3{animation:none}
+  .three,.job,.cred,.chart{grid-template-columns:minmax(0,1fr)}
+  .three{gap:32px}
+  .works{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row{display:block}.row>div{padding:0}
+  .row .nm{padding-top:22px}
+  .row .plot{height:52px;margin-top:8px}
+  .ticks{grid-column:1}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .say{clear:right}
+  .l2 .carry,html[data-lang=en] .l2 .role{display:none}
+  html[data-lang=en] .hero{--h:146px}html[data-lang=en] .seg strong{font-size:18px}
+  .works{grid-template-columns:minmax(0,1fr);gap:28px}
+}
+@media(prefers-reduced-motion:reduce){.layer{animation:none}html{scroll-behavior:auto}}
+@media print{header{display:none}.hero{min-height:0}section{padding-block:28px}.layer{animation:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+<script>
+// photo.jpg 가 없을 때: PC 에서 시안을 볼 때만 자리를 표시하고, 공개된 주소에서는 자리째 뺀다
+function noPhoto(){const f=document.getElementById('photo');if(location.protocol!=='file:')return f.remove();
+f.innerHTML='<svg viewBox="0 0 400 500" aria-hidden="true"><path fill="#bcd8d5" d="M40 500c0-110 60-160 160-160s160 50 160 160z"/><circle cx="200" cy="225" r="88" fill="#bcd8d5"/></svg><figcaption>사진 자리<br>photo.jpg</figcaption>'}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로</a>
+<header>
+  <b><span class="k">김철민</span><span class="e">Chul Min Kim</span></b>
+  <nav aria-label="구역">
+    <a href="#today"><span class="k">지금 하는 일</span><span class="e">Today</span></a>
+    <a href="#career"><span class="k">경력</span><span class="e">Career</span></a>
+    <a href="#aum"><span class="k">운용 규모</span><span class="e">Assets</span></a>
+    <a href="#works"><span class="k">저술·발표</span><span class="e">Publications</span></a>
+    <a href="#contact"><span class="k">연락</span><span class="e">Contact</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="언어 Language">
+    <button type="button" id="ko" aria-pressed="true">한</button><button type="button" id="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<main id="main">
+<div class="hero">
+  <figure class="photo" id="photo"><img src="photo.jpg" alt="김철민" onerror="noPhoto()"></figure>
+  <div class="who">
+    <h1><span class="k">김철민</span><span class="e">Chul Min Kim</span></h1>
+    <p class="alt"><span class="k">미래에셋증권 이사, OCIO 운용</span><span class="e">Director, OCIO, Mirae Asset Securities</span></p>
+    <p class="say"><span class="k">계량 분석에서 출발해 펀드를 운용했고, 지금은 기금의 자산배분과 매니저 셀렉션을 맡고 있습니다.</span><span class="e">I started in quantitative research, went on to manage funds, and now run asset allocation and manager selection for public funds.</span></p>
+  </div>
+  <div class="strata" id="strata">
+    <div class="layer l1">
+      <div class="seg"><span><strong><span class="k">분석</span><span class="e">Research</span></strong><span class="k">퀀트 애널리스트</span><span class="e">Quantitative analyst</span></span><span><span class="k">KB증권</span><span class="e">KB Securities</span><br>1999–2011</span></div>
+      <div class="seg"><span class="carry"><span class="k">계량 분석은 옵션 전략, 인컴, 지수 운용의 바탕이 되었습니다.</span><span class="e">Quantitative research became the base for option, income and index strategies.</span></span></div>
+    </div>
+    <div class="layer l2">
+      <div class="seg"><span><strong><span class="k">운용</span><span class="e">Management</span></strong><span class="role"><span class="k">포트폴리오 매니저</span><span class="e">Portfolio manager</span></span></span><span><span class="k">미래에셋자산운용</span><span class="e">Mirae Asset Global Investments</span><br>2011–2022</span></div>
+      <div class="seg"><span class="carry"><span class="k">직접 운용한 경험이 운용사를 평가하는 기준이 됩니다.</span><span class="e">Running funds taught me how to judge managers.</span></span></div>
+    </div>
+    <div class="layer l3">
+      <div class="seg"><span><strong>OCIO</strong><span class="k">기금 단위 운용</span><span class="e">Whole-fund mandates</span></span><span><span class="k">미래에셋증권</span><span class="e">Mirae Asset Securities</span><br><span class="now"><span class="k">2022–현재</span><span class="e">2022–now</span></span></span></div>
+    </div>
+  </div>
+</div>
+
+<section class="today" id="today"><div class="in">
+  <h2><span class="k">기금이 맡긴 돈을 배분하고, 운용할 곳을 고르고, 그 이유를 설명합니다</span><span class="e">I allocate a fund’s money, choose who manages it, and explain why</span></h2>
+  <div class="three">
+    <div><h3><span class="k">자산배분</span><span class="e">Asset allocation</span></h3>
+      <p><span class="k">주택도시기금에서 시작해 고용보험기금, 중소기업퇴직연금기금으로 이어졌습니다. 판단의 근거는 데이터와 원칙입니다.</span><span class="e">Began with the National Housing and Urban Fund, then the Employment Insurance Fund and the SME Retirement Pension Fund. Decisions rest on data and rules.</span></p></div>
+    <div><h3><span class="k">매니저 셀렉션</span><span class="e">Manager selection</span></h3>
+      <p><span class="k">11년 동안 펀드를 직접 운용했습니다. 그 경험으로 운용사의 전략과 사람을 평가합니다.</span><span class="e">Eleven years of running funds myself shape how I assess a manager’s strategy and people.</span></p></div>
+    <div><h3><span class="k">수익자 컨설팅</span><span class="e">Client advisory</span></h3>
+      <p><span class="k">기금의 목표와 제약에 맞는 운용 체계를 만들고, 결과를 투명하게 설명합니다.</span><span class="e">I design an investment framework around each fund’s goals and limits, and report results plainly.</span></p></div>
+  </div>
+</div></section>
+
+<section id="career"><div class="in">
+  <h2><span class="k">분석에서 운용으로, 운용에서 OCIO로</span><span class="e">From research to portfolio management to OCIO</span></h2>
+  <div class="jobs">
+    <article class="job" style="--k:var(--c)">
+      <div><h3><i></i><span class="k">미래에셋증권</span><span class="e">Mirae Asset Securities</span></h3>
+        <p class="meta"><b><span class="k">이사, OCIO 운용</span><span class="e">Director, OCIO</span></b><br><span class="k">2022.05–현재</span><span class="e">May 2022–present</span><br><span class="k">고용보험기금운용본부, 중소기업퇴직기금운용팀</span><span class="e">Employment Insurance Fund Division; SME Retirement Pension Fund Team</span></p></div>
+      <dl>
+        <div><dt><span class="k">중소기업퇴직연금기금</span><span class="e">SME Retirement Pension Fund</span></dt><dd><span class="k">최초 운용기관 선정과 운용 체계 세팅</span><span class="e">Selected as the fund’s first outsourced manager; set up the investment framework</span></dd></div>
+        <div><dt><span class="k">고용보험기금</span><span class="e">Employment Insurance Fund</span></dt><dd><span class="k">운용기관 지위 획득과 운용 세팅</span><span class="e">Won the management mandate and set up operations</span></dd></div>
+      </dl>
+    </article>
+    <article class="job" style="--k:var(--b)">
+      <div><h3><i></i><span class="k">미래에셋자산운용</span><span class="e">Mirae Asset Global Investments</span></h3>
+        <p class="meta"><b><span class="k">본부장, 포트폴리오 매니저</span><span class="e">Head of Division, Portfolio Manager</span></b><br><span class="k">2011.07–2022.04</span><span class="e">Jul 2011–Apr 2022</span><br><span class="k">AI금융공학운용부문, 주택도시기금운용부문</span><span class="e">AI &amp; Financial Engineering; National Housing and Urban Fund</span></p></div>
+      <dl>
+        <div><dt><span class="k">커버드콜·인컴</span><span class="e">Covered call and income</span></dt><dd><span class="k">국내·글로벌 커버드콜 펀드, 글로벌 인컴펀드 운용</span><span class="e">Korean and global covered call funds; global income fund</span></dd></div>
+        <div><dt><span class="k">패시브</span><span class="e">Passive mandates</span></dt><dd><span class="k">한국은행 중국 본토 A주, 국민연금 MSCI AC World 패시브 맨데이트 등 국내·글로벌 지수 운용</span><span class="e">Korean and global index portfolios, including China A-shares for the Bank of Korea and MSCI AC World for the National Pension Service</span></dd></div>
+        <div><dt><span class="k">주택도시기금 자산배분</span><span class="e">National Housing and Urban Fund</span></dt><dd><span class="k">개별 펀드 운용에서 기금 단위 자산배분으로 영역을 넓힘</span><span class="e">Moved from single funds to fund-level asset allocation</span></dd></div>
+      </dl>
+    </article>
+    <article class="job" style="--k:var(--a)">
+      <div><h3><i></i><span class="k">KB증권</span><span class="e">KB Securities</span></h3>
+        <p class="meta"><b><span class="k">수석연구원, 퀀트 애널리스트</span><span class="e">Senior Analyst, Quantitative Research</span></b><br><span class="k">1999.12–2011.07</span><span class="e">Dec 1999–Jul 2011</span><br><span class="k">IT본부, 리서치센터</span><span class="e">IT Division; Research Center</span></p></div>
+      <dl>
+        <div><dt><span class="k">계량 분석</span><span class="e">Quantitative research</span></dt><dd><span class="k">데이터와 계량 모형에 기반한 시장 분석</span><span class="e">Market research built on data and quantitative models</span></dd></div>
+        <div><dt><span class="k">프로그래밍</span><span class="e">Programming</span></dt><dd><span class="k">IT본부 프로그래머로 시작해 리서치센터로 옮김</span><span class="e">Joined as a programmer before moving to research</span></dd></div>
+      </dl>
+    </article>
+  </div>
+</div></section>
+
+<section class="aum" id="aum"><div class="in">
+  <h2><span class="k">1조원 규모의 새 기금부터 20조원대 기금까지</span><span class="e">From a new KRW 1 trillion fund to one above KRW 20 trillion</span></h2>
+  <div class="chart" role="group" aria-label="운용 규모, 조원">
+    <div class="row"><div class="nm"><b><span class="k">AI금융공학운용부문</span><span class="e">AI &amp; Financial Engineering</span></b><span><span class="k">미래에셋자산운용</span><span class="e">Mirae Asset Global Investments</span></span></div>
+      <div class="plot"><div class="bar st" style="left:8%;width:4%"></div><div class="bar go" style="left:12%;width:28%"></div><div class="val" style="left:40%"><span class="k">2~3조 → 10조원</span><span class="e">2–3 → 10 tn</span></div></div></div>
+    <div class="row"><div class="nm"><b><span class="k">주택도시기금</span><span class="e">National Housing and Urban Fund</span></b><span><span class="k">미래에셋자산운용</span><span class="e">Mirae Asset Global Investments</span></span></div>
+      <div class="plot"><div class="bar" style="left:68%;width:28%"></div><div class="val" style="right:32%"><span class="k">17~24조원</span><span class="e">17–24 tn</span></div></div></div>
+    <div class="row"><div class="nm"><b><span class="k">고용보험기금</span><span class="e">Employment Insurance Fund</span></b><span><span class="k">미래에셋증권</span><span class="e">Mirae Asset Securities</span></span></div>
+      <div class="plot"><div class="bar" style="left:28%;width:8%"></div><div class="val" style="left:36%"><span class="k">7~9조원</span><span class="e">7–9 tn</span></div></div></div>
+    <div class="row"><div class="nm"><b><span class="k">중소기업퇴직연금기금</span><span class="e">SME Retirement Pension Fund</span></b><span><span class="k">미래에셋증권</span><span class="e">Mirae Asset Securities</span></span></div>
+      <div class="plot"><div class="bar go" style="left:0;width:4%"></div><div class="val" style="left:4%"><span class="k">0 → 1조원</span><span class="e">0 → 1 tn</span></div></div></div>
+    <div class="ticks" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span></div>
+  </div>
+  <p class="note"><span class="k">단위 조원. 재직 기간 중 해당 부문 또는 기금 전체의 운용 규모이며, 화살표는 재직 기간 중 늘어난 폭입니다.</span><span class="e">KRW trillion. Total assets of the division or fund during my tenure; arrows mark growth over that time.</span></p>
+</div></section>
+
+<section id="works"><div class="in">
+  <h2><span class="k">저술과 발표, 수상</span><span class="e">Publications, talks and awards</span></h2>
+  <ul class="works">
+    <li><time>2007</time><b>Volatility as an Asset Class</b><span><span class="k">Izzy Nelken 저. KOSPI200 변동성 전략 집필</span><span class="e">Book by Izzy Nelken. Wrote on KOSPI200 volatility strategies</span></span></li>
+    <li><time>2007</time><b>The 8th Annual Masters of Investment Management</b><span><span class="k">홍콩, 포럼 발표</span><span class="e">Speaker, Hong Kong</span></span></li>
+    <li><time>2008</time><b>European ETF Conference</b><span><span class="k">파리, 포럼 발표</span><span class="e">Speaker, Paris</span></span></li>
+    <li><time>2011</time><b><span class="k">매경 베스트 애널리스트</span><span class="e">Maeil Business Newspaper Best Analyst</span></b><span><span class="k">계량분석 부문</span><span class="e">Quantitative analysis</span></span></li>
+  </ul>
+</div></section>
+
+<section style="padding-top:0"><div class="in cred">
+  <div class="edu">
+    <h2><span class="k">학력</span><span class="e">Education</span></h2>
+    <b><span class="k">전북대학교</span><span class="e">Jeonbuk National University</span></b>
+    <p><span class="k">경영학·전산학 복수 전공</span><span class="e">Double major in Business Administration and Computer Science</span></p>
+    <p style="color:var(--mute)">1994–2000</p>
+  </div>
+  <div>
+    <h2><span class="k">자격</span><span class="e">Certifications</span></h2>
+    <table>
+      <tr><td><span class="k">투자자산운용사</span><span class="e">Certified Investment Manager</span></td><td>2011</td></tr>
+      <tr><td><span class="k">금융투자분석사</span><span class="e">Certified Research Analyst</span></td><td>2007</td></tr>
+      <tr><td><span class="k">펀드투자권유자문인력 (증권, 파생상품)</span><span class="e">Certified Fund Investment Advisor (securities, derivatives)</span></td><td>2007, 2009</td></tr>
+      <tr><td><span class="k">파생상품투자권유자문인력</span><span class="e">Certified Derivatives Investment Advisor</span></td><td>2003</td></tr>
+      <tr><td><span class="k">증권투자권유자문인력</span><span class="e">Certified Securities Investment Advisor</span></td><td>2001</td></tr>
+    </table>
+    <p class="note"><span class="k">모두 한국금융투자협회</span><span class="e">All issued by the Korea Financial Investment Association</span></p>
+  </div>
+</div></section>
+</main>
+
+<footer id="contact"><div class="in">
+  <p><span class="k">연락은 이메일로 부탁드립니다.</span><span class="e">Email is the best way to reach me.</span></p>
+  <a class="mail" id="mail">cmkim3 (at) gmail.com</a>
+  <p class="fine"><span class="k">개인 페이지입니다. 소속 회사나 기금의 공식 입장이 아니며, 투자 권유를 위한 자료가 아닙니다.</span><span class="e">This is a personal page. It does not represent my employer or any fund, and nothing here is investment advice.</span><br>© <span id="yr">2026</span> Chul Min Kim</p>
+</div></footer>
+
+<script>
+{
+  const R=document.documentElement,$=i=>document.getElementById(i);
+  // 층의 시작 위치: 1999.12.16 부터 오늘까지를 100% 로
+  const t=(y,m,d)=>new Date(y,m-1,d).getTime(),s=t(1999,12,16),n=Date.now();
+  const x1=(t(2011,7,4)-s)/(n-s)*100,x2=(t(2022,5,1)-s)/(n-s)*100;
+  R.style.setProperty('--x1',x1+'%');R.style.setProperty('--x2',x2+'%');
+  R.style.setProperty('--w2',(x2-x1)/(100-x1)*100+'%');
+  $('yr').textContent=new Date().getFullYear();
+  // 주소 수집기를 피하려고 화면에서 조립
+  const a=['cmkim3','gmail.com'].join('@');$('mail').textContent=a;$('mail').href='mailto:'+a;
+  // 언어: ?lang=en 으로 바로 열 수 있고, 고른 언어를 기억한다
+  const set=l=>{R.dataset.lang=R.lang=l;for(const b of ['ko','en'])$(b).setAttribute('aria-pressed',b===l);try{localStorage.setItem('lang',l)}catch{}};
+  $('ko').onclick=()=>set('ko');$('en').onclick=()=>set('en');
+  let l=new URLSearchParams(location.search).get('lang');
+  if(!l)try{l=localStorage.getItem('lang')}catch{}
+  if(l==='en')set('en');
+}
+</script>
+</body>
+</html>
